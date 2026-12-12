@@ -1,0 +1,364 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>C2PU — stato del progetto</title>
+<style>
+  :root {
+    --sfondo: #f6f4ef;
+    --carta: #ffffff;
+    --testo: #1d2430;
+    --tenue: #6b7280;
+    --linea: #d7d3c8;
+    --fatto: #2f7d4f;
+    --fatto-chiaro: #e3f1e8;
+    --oggi: #c2410c;
+    --oggi-chiaro: #fdebdd;
+    --dafare: #9ca3af;
+    --teoria: #3b5ba9;
+    --teoria-chiaro: #e6ebf7;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    background: var(--sfondo);
+    color: var(--testo);
+    font-size: 18px;
+    line-height: 1.4;
+  }
+  main { max-width: 1400px; margin: 0 auto; padding: 28px 32px 40px; }
+
+  header { display: flex; justify-content: space-between; align-items: flex-end; gap: 24px; flex-wrap: wrap; margin-bottom: 24px; }
+  header h1 { margin: 0; font-size: 34px; letter-spacing: -0.5px; }
+  header .sotto { color: var(--tenue); margin-top: 4px; font-size: 18px; }
+  .posizione { text-align: right; }
+  .posizione .grande { font-size: 30px; font-weight: 700; color: var(--oggi); }
+  .posizione .piccolo { color: var(--tenue); }
+  .barra { width: 320px; height: 10px; background: var(--linea); border-radius: 5px; overflow: hidden; margin-top: 8px; margin-left: auto; }
+  .barra > div { height: 100%; background: var(--fatto); }
+
+  .griglia { display: grid; grid-template-columns: 1.15fr 1fr; gap: 24px; }
+  @media (max-width: 1000px) { .griglia { grid-template-columns: 1fr; } }
+
+  .pannello { background: var(--carta); border: 1px solid var(--linea); border-radius: 14px; padding: 22px 24px; }
+  .pannello h2 { margin: 0 0 16px; font-size: 15px; text-transform: uppercase; letter-spacing: 1.5px; color: var(--tenue); }
+
+  /* ---------- Schema di Von Neumann ---------- */
+  .schema { display: grid; grid-template-columns: 1fr; gap: 14px; }
+  .cpu { border: 2px solid var(--testo); border-radius: 12px; padding: 14px; }
+  .cpu > .etichetta { font-weight: 700; margin-bottom: 10px; }
+  .cpu-interno { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .uc { grid-column: 1 / -1; }
+  .blocco {
+    border-radius: 10px; padding: 10px 12px; border: 2px dashed var(--dafare);
+    color: var(--dafare); background: transparent; transition: all .3s;
+  }
+  .blocco .nome { font-weight: 700; }
+  .blocco .dettaglio { font-size: 14px; margin-top: 2px; }
+  .blocco.fatto { border: 2px solid var(--fatto); background: var(--fatto-chiaro); color: var(--testo); }
+  .blocco.oggi  { border: 3px solid var(--oggi); background: var(--oggi-chiaro); color: var(--testo); box-shadow: 0 0 0 4px rgba(194,65,12,.15); }
+  .fasi { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 8px; }
+  .fase { font-size: 14px; font-weight: 600; padding: 4px 10px; border-radius: 999px; border: 2px dashed var(--dafare); color: var(--dafare); }
+  .fase.fatto { border: 2px solid var(--fatto); background: var(--fatto-chiaro); color: var(--fatto); }
+  .fase.oggi  { border: 2px solid var(--oggi); background: var(--oggi-chiaro); color: var(--oggi); }
+
+  .bus { text-align: center; font-weight: 700; padding: 8px; border-radius: 8px; }
+  .riga-sotto { display: grid; grid-template-columns: 2fr 1fr; gap: 10px; }
+  .contatore { margin-top: 14px; display: flex; align-items: center; gap: 12px; font-size: 16px; }
+  .contatore .num { font-size: 22px; font-weight: 700; }
+  .contatore .mini { flex: 1; height: 8px; background: var(--linea); border-radius: 4px; overflow: hidden; }
+  .contatore .mini > div { height: 100%; background: var(--fatto); }
+  .legenda { display: flex; gap: 16px; margin-top: 14px; font-size: 14px; color: var(--tenue); flex-wrap: wrap; }
+  .legenda span::before { content: ""; display: inline-block; width: 12px; height: 12px; border-radius: 3px; margin-right: 6px; vertical-align: -1px; }
+  .legenda .l-fatto::before { background: var(--fatto-chiaro); border: 2px solid var(--fatto); }
+  .legenda .l-oggi::before  { background: var(--oggi-chiaro); border: 2px solid var(--oggi); }
+  .legenda .l-dafare::before { border: 2px dashed var(--dafare); }
+
+  /* ---------- Oggi ---------- */
+  .oggi-box .tipo { display: inline-block; font-size: 13px; font-weight: 700; letter-spacing: 1px; text-transform: uppercase; padding: 3px 10px; border-radius: 999px; background: var(--oggi-chiaro); color: var(--oggi); }
+  .oggi-box .tipo.teoria { background: var(--teoria-chiaro); color: var(--teoria); }
+  .oggi-box h3 { margin: 10px 0 14px; font-size: 30px; line-height: 1.2; }
+  .voce { margin-bottom: 14px; }
+  .voce .tit { font-size: 13px; text-transform: uppercase; letter-spacing: 1px; color: var(--tenue); font-weight: 700; }
+  .voce .val { font-size: 20px; }
+  .voce.risultato .val { font-weight: 700; color: var(--fatto); }
+  .precedente { margin-top: 18px; padding-top: 14px; border-top: 1px solid var(--linea); color: var(--tenue); font-size: 16px; }
+  .precedente b { color: var(--testo); }
+
+  /* ---------- Timeline ---------- */
+  .timeline { margin-top: 24px; }
+  .settimane { display: grid; grid-template-columns: repeat(var(--colonne, 8), 1fr); gap: 8px; }
+  @media (max-width: 1000px) { .settimane { grid-template-columns: repeat(5, 1fr); } }
+  .settimana .intestazione { font-size: 13px; font-weight: 700; color: var(--tenue); text-align: center; margin-bottom: 6px; letter-spacing: 1px; }
+  .lezione {
+    border-radius: 10px; padding: 8px 10px; margin-bottom: 8px; min-height: 86px;
+    border: 2px dashed var(--linea); background: transparent; color: var(--tenue);
+  }
+  .lezione .testa { display: flex; justify-content: space-between; font-size: 12px; font-weight: 700; }
+  .lezione .titolo { font-size: 14px; font-weight: 600; margin-top: 4px; line-height: 1.25; }
+  .lezione .icona { font-size: 12px; }
+  .lezione.teoria { border-color: #c9d3ec; }
+  .lezione.fatto { border: 2px solid var(--fatto); background: var(--fatto-chiaro); color: var(--testo); }
+  .lezione.fatto .testa::after { content: "✓"; color: var(--fatto); }
+  .lezione.oggi { border: 3px solid var(--oggi); background: var(--oggi-chiaro); color: var(--testo); box-shadow: 0 0 0 4px rgba(194,65,12,.15); }
+
+  .avviso { display: none; margin-bottom: 16px; padding: 10px 14px; border-radius: 8px; background: #fff7d6; border: 1px solid #e8d48a; font-size: 15px; }
+</style>
+</head>
+<body>
+<main>
+  <div class="avviso" id="avviso"></div>
+
+  <header>
+    <div>
+      <h1>C2PU</h1>
+      <div class="sotto">La CPU didattica a 8 bit scritta in C — Sistemi e Reti</div>
+    </div>
+    <div class="posizione">
+      <div class="grande" id="pos-lezione">Lezione –</div>
+      <div class="piccolo" id="pos-quando"></div>
+      <div class="barra"><div id="barra-avanzamento" style="width:0%"></div></div>
+    </div>
+  </header>
+
+  <div class="griglia">
+    <!-- Schema -->
+    <section class="pannello">
+      <h2>Dove siamo: la macchina che stiamo costruendo</h2>
+      <div class="schema">
+        <div class="cpu">
+          <div class="etichetta">CPU</div>
+          <div class="cpu-interno">
+            <div class="blocco" data-blocco="registri">
+              <div class="nome">Registri</div>
+              <div class="dettaglio">A · B · PC · IR · MAR · MDR</div>
+            </div>
+            <div class="blocco" data-blocco="alu">
+              <div class="nome">ALU e flag</div>
+              <div class="dettaglio">somma · sottrazione · ZF · SF</div>
+            </div>
+            <div class="blocco uc" data-blocco="uc">
+              <div class="nome">Unità di controllo</div>
+              <div class="fasi">
+                <span class="fase" data-blocco="fetch">fetch</span>
+                <span class="fase" data-blocco="decode">decode</span>
+                <span class="fase" data-blocco="execute">execute</span>
+                <span class="fase" data-blocco="salti">salti</span>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="blocco bus" data-blocco="bus">Bus di sistema</div>
+        <div class="riga-sotto">
+          <div class="blocco" data-blocco="memoria">
+            <div class="nome">Memoria centrale (RAM)</div>
+            <div class="dettaglio">256 byte · ram_read() · ram_write()</div>
+          </div>
+          <div class="blocco" data-blocco="tabella">
+            <div class="nome">Set di istruzioni</div>
+            <div class="dettaglio">la Tab. 2 del libro</div>
+          </div>
+        </div>
+      </div>
+      <div class="contatore">
+        <span>Istruzioni implementate</span>
+        <span class="num" id="istr-num">0 / 17</span>
+        <div class="mini"><div id="istr-barra" style="width:0%"></div></div>
+      </div>
+      <div class="legenda">
+        <span class="l-fatto">costruito</span>
+        <span class="l-oggi">lo costruiamo oggi</span>
+        <span class="l-dafare">da costruire</span>
+      </div>
+    </section>
+
+    <!-- Oggi -->
+    <section class="pannello oggi-box">
+      <h2>Oggi</h2>
+      <span class="tipo" id="oggi-tipo"></span>
+      <h3 id="oggi-titolo"></h3>
+      <div class="voce"><div class="tit">Cosa facciamo</div><div class="val" id="oggi-cosa"></div></div>
+      <div class="voce risultato"><div class="tit">Alla fine della lezione</div><div class="val" id="oggi-risultato"></div></div>
+      <div class="voce"><div class="tit">Sul libro</div><div class="val" id="oggi-pagine"></div></div>
+      <div class="precedente" id="precedente"></div>
+    </section>
+  </div>
+
+  <!-- Timeline -->
+  <section class="pannello timeline">
+    <h2>Il percorso</h2>
+    <div class="settimane" id="settimane"></div>
+  </section>
+</main>
+
+<script>
+/* =====================================================================
+   PIANO DELLE LEZIONI
+   blocchi: parti della macchina costruite in quella lezione
+   istruzioni: numero totale di istruzioni implementate a fine lezione
+   ===================================================================== */
+const LEZIONI = [
+  { n: 1,  sett: 1,  giorno: "Gio", tipo: "teoria", titolo: "Von Neumann e il progetto",
+    cosa: "Il sistema di elaborazione, l'architettura di Von Neumann e il bus di sistema. Che cosa costruiremo.",
+    risultato: "Sappiamo che macchina costruiremo", pagine: "U1 §1–5, pp. 4–8", blocchi: [], istruzioni: 0 },
+  { n: 2,  sett: 1,  giorno: "Ven", tipo: "laboratorio", titolo: "Ambiente di lavoro",
+    cosa: "Terminale (cd, ls, gcc), i simboli del C sulla tastiera, prima compilazione del progetto.",
+    risultato: "Il progetto compila e si avvia", pagine: "—", blocchi: [], istruzioni: 0 },
+  { n: 3,  sett: 2,  giorno: "Gio", tipo: "codice", titolo: "Tappa 1 — Memoria",
+    cosa: "Scriviamo ram.c: la RAM da 256 byte, ram_read() e ram_write(). Il primo test.",
+    risultato: "I test della RAM passano e il dump mostra i byte scritti", pagine: "U2 §2–4, pp. 20–24; §8, p. 30", blocchi: ["memoria", "bus"], istruzioni: 0 },
+  { n: 4,  sett: 2,  giorno: "Ven", tipo: "codice", titolo: "Tappa 2a — Registri",
+    cosa: "La struct CPU: i registri A, B, PC, IR, MAR, MDR e i flag.",
+    risultato: "Lo stato della CPU compare nella traccia", pagine: "U1 §6–8, pp. 9–11", blocchi: ["registri"], istruzioni: 0 },
+  { n: 5,  sett: 3,  giorno: "Gio", tipo: "codice", titolo: "Tappa 2b — Fetch",
+    cosa: "La fase di fetch: MAR ← PC, MDR ← RAM[MAR], IR ← MDR.",
+    risultato: "La CPU legge la prima istruzione", pagine: "U1 §11, p. 13; U2 §6–7, pp. 27–29", blocchi: ["fetch"], istruzioni: 0 },
+  { n: 6,  sett: 3,  giorno: "Ven", tipo: "codice", titolo: "Tappa 3a — Set di istruzioni",
+    cosa: "Assembly e DuplOne; scriviamo la tabella delle istruzioni (Tab. 2).",
+    risultato: "La CPU conosce le sue istruzioni", pagine: "U4 §2–5, pp. 68–74; §6–7, pp. 74–76, 79–81", blocchi: ["tabella"], istruzioni: 0 },
+  { n: 7,  sett: 4,  giorno: "Gio", tipo: "codice", titolo: "Tappa 3b — Decode",
+    cosa: "La fase di decode: lunghezza dell'istruzione e lettura dell'operando.",
+    risultato: "Il PC avanza di 1 o 2 byte", pagine: "U4 §6, pp. 77–79", blocchi: ["decode"], istruzioni: 0 },
+  { n: 8,  sett: 4,  giorno: "Ven", tipo: "codice", titolo: "Tappa 4 — Il primo programma",
+    cosa: "La fase di execute: mov A,n · inc A · halt.",
+    risultato: "Il primo programma gira", pagine: "U4 §6, pp. 76–79; U2 §9–10, pp. 30–32", blocchi: ["execute"], istruzioni: 3 },
+  { n: 9,  sett: 5,  giorno: "Gio", tipo: "laboratorio", titolo: "Codifica a mano e tracce",
+    cosa: "Codifichiamo programmi a mano, li tracciamo su carta e li confrontiamo con il simulatore.",
+    risultato: "Programmi verificati nel simulatore", pagine: "U4 §10, pp. 87–88; Attività 1, pp. 91–94; U1 §10, p. 12", blocchi: [], istruzioni: 3 },
+  { n: 10, sett: 5,  giorno: "Ven", tipo: "codice", titolo: "Tappa 5a — ALU e flag",
+    cosa: "alu.c: somma, sottrazione e aggiornamento dei flag ZF e SF.",
+    risultato: "L'ALU calcola e aggiorna i flag", pagine: "U1 §8–9, pp. 10–12", blocchi: ["alu"], istruzioni: 3 },
+  { n: 11, sett: 6,  giorno: "Gio", tipo: "codice", titolo: "Tappa 5b — Istruzioni aritmetiche",
+    cosa: "add · sub · dec · cmp, usando l'ALU.",
+    risultato: "I flag cambiano: 3 − 5 = FEh", pagine: "U4 §8, p. 82", blocchi: [], istruzioni: 7 },
+  { n: 12, sett: 6,  giorno: "Ven", tipo: "codice", titolo: "Tappa 6 — Salti",
+    cosa: "I salti: jmp · jz · jnz.",
+    risultato: "Il countdown funziona", pagine: "U4 §8–9, pp. 82–87", blocchi: ["salti"], istruzioni: 10 },
+  { n: 13, sett: 7,  giorno: "Gio", tipo: "teoria", titolo: "Le memorie reali",
+    cosa: "Memorie a semiconduttore, DRAM e SRAM, ROM, memorie di massa, decodifica degli indirizzi.",
+    risultato: "Che cosa c'è \"sotto\" la nostra RAM", pagine: "U2 §1, §5, §13–18", blocchi: [], istruzioni: 10 },
+  { n: 14, sett: 7,  giorno: "Ven", tipo: "laboratorio", titolo: "Istruzioni restanti",
+    cosa: "Completiamo il set: per ogni istruzione una riga in tabella e un case.",
+    risultato: "Simulatore completo", pagine: "U4 Tab. 2, pp. 80–81", blocchi: [], istruzioni: 17 },
+  { n: 15, sett: 8,  giorno: "Gio", tipo: "teoria", titolo: "Cache e gerarchia",
+    cosa: "Cache, gerarchia delle memorie, principi di località, LRU.",
+    risultato: "Riconoscere la località nella traccia del simulatore", pagine: "U2 §15, §19–21, pp. 38–44", blocchi: [], istruzioni: 17 },
+  { n: 16, sett: 8,  giorno: "Ven", tipo: "laboratorio", titolo: "Le attività del libro",
+    cosa: "Eseguiamo le Attività 2–5 e cerchiamo gli errori di codifica del libro.",
+    risultato: "Errori del libro trovati con il simulatore", pagine: "U4 pp. 90–98", blocchi: [], istruzioni: 17 },
+  { n: 17, sett: 9,  giorno: "Gio", tipo: "teoria", titolo: "Stack ed errori di memoria",
+    cosa: "Lo stack, PUSH e POP; il controllo degli errori di memoria.",
+    risultato: "PUSH e POP eseguiti su carta", pagine: "U2 §11–12, pp. 32–35; §22, pp. 44–45", blocchi: [], istruzioni: 17 },
+  { n: 18, sett: 9,  giorno: "Ven", tipo: "laboratorio", titolo: "Sfide",
+    cosa: "Sfide di programmazione: il programma con meno istruzioni vince.",
+    risultato: "Classifica delle sfide", pagine: "—", blocchi: [], istruzioni: 17 },
+  { n: 19, sett: 10, giorno: "Gio", tipo: "laboratorio", titolo: "Ripasso",
+    cosa: "Ripasso generale e recupero.",
+    risultato: "Pronti per la verifica", pagine: "Sintesi: U1 p. 14 · U2 p. 46 · U4 p. 99", blocchi: [], istruzioni: 17 },
+  { n: 20, sett: 10, giorno: "Ven", tipo: "verifica", titolo: "Verifica",
+    cosa: "Verifica finale.",
+    risultato: "—", pagine: "U1 pp. 16–17 · U2 pp. 48–49 · U4 pp. 100–101", blocchi: [], istruzioni: 17 },
+];
+
+const TOTALE_ISTRUZIONI = 17;
+const ETICHETTA_TIPO = { codice: "Costruiamo", laboratorio: "Laboratorio", teoria: "Teoria", verifica: "Verifica" };
+const ICONA_TIPO = { codice: "⚙", laboratorio: "✎", teoria: "📖", verifica: "✔" };
+
+/* =====================================================================
+   STATO: la lezione corrente si legge da stato.json { "lezione": N }.
+   Per provare: index.html?lezione=N (ha la precedenza sul file).
+   ===================================================================== */
+async function leggiLezioneCorrente() {
+  const daUrl = parseInt(new URLSearchParams(location.search).get("lezione"), 10);
+  if (daUrl >= 1 && daUrl <= LEZIONI.length) return daUrl;
+  try {
+    const r = await fetch("stato.json", { cache: "no-store" });
+    const s = await r.json();
+    const n = parseInt(s.lezione, 10);
+    if (n >= 1 && n <= LEZIONI.length) return n;
+    throw new Error("valore non valido in stato.json");
+  } catch (e) {
+    const avviso = document.getElementById("avviso");
+    avviso.style.display = "block";
+    avviso.textContent = "Impossibile leggere stato.json (" + e.message + "). Mostro la lezione 1. " +
+      "Se la pagina è aperta dal disco, usa index.html?lezione=N oppure servila da un web server.";
+    return 1;
+  }
+}
+
+function statoBlocco(nome, corrente) {
+  const l = LEZIONI.find(x => x.blocchi.includes(nome));
+  if (!l) return "dafare";
+  if (l.n < corrente) return "fatto";
+  if (l.n === corrente) return "oggi";
+  return "dafare";
+}
+
+function disegna(corrente) {
+  const oggi = LEZIONI[corrente - 1];
+  const prec = LEZIONI[corrente - 2];
+
+  // Intestazione
+  document.getElementById("pos-lezione").textContent = `Lezione ${corrente} di ${LEZIONI.length}`;
+  document.getElementById("pos-quando").textContent = `Settimana ${oggi.sett} · ${oggi.giorno === "Gio" ? "giovedì" : "venerdì"}`;
+  document.getElementById("barra-avanzamento").style.width = ((corrente - 1) / LEZIONI.length * 100) + "%";
+
+  // Schema
+  document.querySelectorAll("[data-blocco]").forEach(el => {
+    el.classList.remove("fatto", "oggi");
+    let s;
+    if (el.dataset.blocco === "uc") {
+      // l'unità di controllo è "fatta" quando tutte le sue fasi lo sono
+      const fasi = ["fetch", "decode", "execute", "salti"].map(f => statoBlocco(f, corrente));
+      s = fasi.every(f => f === "fatto") ? "fatto" : (fasi.includes("oggi") ? "oggi" : "dafare");
+    } else {
+      s = statoBlocco(el.dataset.blocco, corrente);
+    }
+    if (s !== "dafare") el.classList.add(s);
+  });
+
+  // Contatore istruzioni: completate prima di oggi
+  const fatte = prec ? prec.istruzioni : 0;
+  const nuove = oggi.istruzioni - fatte;
+  document.getElementById("istr-num").textContent = `${fatte} / ${TOTALE_ISTRUZIONI}` + (nuove > 0 ? `  (+${nuove} oggi)` : "");
+  document.getElementById("istr-barra").style.width = (fatte / TOTALE_ISTRUZIONI * 100) + "%";
+
+  // Oggi
+  const tipo = document.getElementById("oggi-tipo");
+  tipo.textContent = ETICHETTA_TIPO[oggi.tipo];
+  tipo.className = "tipo" + (oggi.tipo === "teoria" ? " teoria" : "");
+  document.getElementById("oggi-titolo").textContent = oggi.titolo;
+  document.getElementById("oggi-cosa").textContent = oggi.cosa;
+  document.getElementById("oggi-risultato").textContent = oggi.risultato;
+  document.getElementById("oggi-pagine").textContent = oggi.pagine;
+  document.getElementById("precedente").innerHTML = prec
+    ? `<b>La volta scorsa</b> (lezione ${prec.n}, ${prec.titolo}): ${prec.risultato.charAt(0).toLowerCase() + prec.risultato.slice(1)}.`
+    : "<b>Si parte!</b>";
+
+  // Timeline
+  const cont = document.getElementById("settimane");
+  cont.innerHTML = "";
+  const numSettimane = Math.max(...LEZIONI.map(l => l.sett));
+  cont.style.setProperty("--colonne", numSettimane);
+  for (let s = 1; s <= numSettimane; s++) {
+    const col = document.createElement("div");
+    col.className = "settimana";
+    col.innerHTML = `<div class="intestazione">SETT. ${s}</div>`;
+    LEZIONI.filter(l => l.sett === s).forEach(l => {
+      const d = document.createElement("div");
+      const stato = l.n < corrente ? "fatto" : (l.n === corrente ? "oggi" : "");
+      d.className = `lezione ${l.tipo} ${stato}`;
+      d.innerHTML = `<div class="testa"><span>${l.n} · ${l.giorno}</span><span class="icona">${ICONA_TIPO[l.tipo]}</span></div>
+                     <div class="titolo">${l.titolo}</div>`;
+      col.appendChild(d);
+    });
+    cont.appendChild(col);
+  }
+}
+
+leggiLezioneCorrente().then(disegna);
+</script>
+</body>
+</html>

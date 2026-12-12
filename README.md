@@ -49,13 +49,23 @@ Le istruzioni di ingresso/uscita (`in`, `out`) e quelle sullo stack non sono anc
 
 ```
 c2pu/
+├── src/          il codice C (dettaglio sotto)
+├── docs/         la pagina di stato del progetto (GitHub Pages)
+├── programmi/    programmi di esempio
+└── README.md
+```
+
+```
+src/
 ├── main.c           avvio e ciclo principale
+├── types.h          il tipo byte (8 bit)
 ├── cpu.c / cpu.h    la CPU: registri, fetch, decode, execute
 ├── alu.c / alu.h    l'unità aritmetico-logica e i flag
 ├── istruzioni.c/.h  la tabella delle istruzioni
 ├── ram.c / ram.h    la memoria centrale
 ├── caricatore.c/.h  lettura del file programma
-└── interfaccia.c/.h traccia, dump della memoria, comandi
+├── debugger.c/.h    dump della memoria, comandi
+└── test.c / test.h  i test di ogni componente
 ```
 
 ---
@@ -65,6 +75,7 @@ c2pu/
 Serve solo `gcc` (Linux).
 
 ```sh
+cd src
 gcc *.c -o c2pu
 ./c2pu programma.txt
 ```
@@ -120,6 +131,4 @@ Chi non usa git può scaricare la stessa versione come zip dalla pagina *Tags* d
 ## Crediti
 
 Progetto didattico di Sistemi e Reti, classe 3ª Informatica — Istituto Agnelli, Torino.
-
-prof. Mancusoa - MIT License -
-
+<!-- inserire docente e licenza -->
