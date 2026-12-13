@@ -2,13 +2,16 @@
 
 static byte ram[RAM_SIZE]; //la memoria RAM da RAM_SIZE(256) byte
 
+//la RAM espone solo le funzionalità del controller 
+//che sa come si accede alle celle di memoria
 //non è necessario controllare indirizzo perché vale sempre 0-255(byte)
-void ram_write(byte indirizzo, byte valore)
+
+void ram_controller_write(byte indirizzo, byte valore)
 {
     ram[indirizzo] = valore;
 }
 
-byte ram_read(byte indirizzo)
+byte ram_controller_read(byte indirizzo)
 {
     return ram[indirizzo];
 }
