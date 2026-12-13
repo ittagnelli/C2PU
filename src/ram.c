@@ -16,6 +16,12 @@ byte ram_controller_read(byte indirizzo)
     return ram[indirizzo];
 }
 
+void ram_controller_init(void)
+{
+    for(int i = 0; i < RAM_SIZE; i++)
+        ram[i] = 0x00;  
+}
+
 //funzione del simulatore per ispezionare la RAM
 //come uno strumento esterno alla CPU
 byte ram_ispeziona(byte indirizzo)
