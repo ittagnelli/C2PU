@@ -5,6 +5,7 @@
 #include "cpu.h"
 #include "alu.h"
 #include "test.h"
+#include "caricatore.h"
 
 static void test_titolo(const char *titolo)
 {
@@ -46,19 +47,11 @@ static const byte programma1[] = {
     0xFF     //halt
 };
     
-static void load_programma(const byte programma[], int size)
-{
-    ram_controller_init();
-    for(int i = 0; i < size; i++)
-        
-        bus_write((byte)i, programma[i]);
-}
-
 void test_load_programma1(void)
 {
     test_titolo("Load programma 1");
     int programma1_len = sizeof(programma1) / sizeof(programma1[0]);
-    load_programma(programma1, programma1_len);
+    caricatore_carica_array(programma1, programma1_len);
     for(int i = 0; i < programma1_len; i++)
         test_verifica(ram_ispeziona((byte)i) == programma1[i], "check istruzione");
 }
@@ -67,7 +60,7 @@ void test_run_programma1(void)
 {
     test_titolo("Run programma 1");
     int programma1_len = sizeof(programma1) / sizeof(programma1[0]);
-    load_programma(programma1, programma1_len);
+    caricatore_carica_array(programma1, programma1_len);
     cpu_reset();
     int passi = 0;
     while (!cpu_ispeziona().fermo && passi < 100) {
@@ -153,7 +146,7 @@ void test_run_programma2(void)
 {
     test_titolo("Run programma 2 (ALU)");
     int programma2_len = sizeof(programma2) / sizeof(programma2[0]);
-    load_programma(programma2, programma2_len);
+    caricatore_carica_array(programma2, programma2_len);
     cpu_reset();
     int passi = 0;
     while (!cpu_ispeziona().fermo && passi < 100) {

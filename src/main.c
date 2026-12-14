@@ -1,23 +1,33 @@
 #include <stdio.h>
-#include "test.h"
+#include "caricatore.h"
+#include "cpu.h"
 #include "debugger.h"
 
-int main(void)
+int main(int argc, char *argv[])
 {
-    printf("C2PU\n");
+    printf("===============================================\n");
+    printf("  C2PU - CPU Didattica - prof.Mancusoa - 2026  \n");
+    printf("===============================================\n\n");
 
-    test_ram();
-    debugger_dump_ram();
+    if(argc != 2) {
+        printf("Uso: %s <programma.bin>\n\n", argv[0]);
+        return 1;
+    }
 
-    test_load_programma1();
-    debugger_dump_ram();
+    //carica il programma in memoria
+    int n = caricatore_carica_file(argv[1]);
+    if(n < 0) {
+        printf(">> ERRORE - C2PU non può caricare il file %s <<\n", argv[1]);
+        return 1;
+    }
+    printf(">> C2PU - Caricati %d byte\n", n);
 
-    test_run_programma1();
-    debugger_dump_cpu();
-    debugger_dump_ram();
+    //esegue il programma
+    cpu_reset();
+    
+    while(!cpu_ispeziona().fermo)
+        cpu_passo();
 
-    test_alu();
-    test_run_programma2();
     debugger_dump_cpu();
     debugger_dump_ram();
 

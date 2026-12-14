@@ -29,6 +29,8 @@ In realtà C2PU simula un piccolo **computer** completo: la CPU, la memoria e il
 | CPU: registri e unità di controllo | `cpu.c` | l'unico componente attivo: esegue il ciclo di istruzione |
 | ALU | `alu.c` | calcola somme e sottrazioni e i flag; non ricorda nulla |
 | Decodificatore | `decoder.c` | per ogni codice operativo dice quanto è lunga l'istruzione |
+| Specifica delle istruzioni | `isa.c` | la tabella delle istruzioni (Tab. 2 del libro): la usano il decodificatore e l'assemblatore |
+| Caricatore | `caricatore.c` | copia il programma in memoria prima dell'esecuzione |
 | Bus di sistema | `bus.c` | collega la CPU alla memoria |
 | Memoria centrale | `ram.c` | le 256 celle e il controller che sa come leggerle e scriverle |
 | Scheda madre | `main.c` | accende la macchina e dà il ritmo (il clock) |
@@ -67,59 +69,92 @@ Le istruzioni di ingresso/uscita (`in`, `out`) e quelle sullo stack non sono anc
 
 ```
 c2pu/
-├── src/          il codice C (dettaglio sotto)
+├── src/          il simulatore: la macchina e la scheda madre
+├── test/         i test di ogni componente e dei programmi
+├── asm/          l'assemblatore c2asm
+├── programmi/    programmi di esempio in assembly (.asm)
 ├── docs/         la pagina di stato del progetto (GitHub Pages)
-├── programmi/    programmi di esempio
+├── Makefile      compila i tre programmi
 └── README.md
 ```
 
 ```
 src/
-├── main.c            la scheda madre: avvio della macchina
+├── main.c            la scheda madre: carica il programma e dà il clock
 ├── types.h           il tipo byte (8 bit) e le costanti della macchina
 ├── cpu.c / cpu.h     la CPU: registri, fetch, decode, execute
 ├── alu.c / alu.h     l'unità aritmetico-logica e i flag
-├── decoder.c/.h      il decodificatore: la tabella delle istruzioni
+├── decoder.c/.h      il decodificatore delle istruzioni
+├── isa.c / isa.h     la specifica: la tabella delle istruzioni
 ├── bus.c / bus.h     il bus di sistema
 ├── ram.c / ram.h     la memoria centrale e il suo controller
-├── debugger.c/.h     dump della memoria e dello stato della CPU
-└── test.c / test.h   i test di ogni componente e dei programmi
+├── caricatore.c/.h   carica un programma .bin in memoria
+└── debugger.c/.h     dump della memoria e dello stato della CPU
 ```
 
 ---
 
-## Compilare ed eseguire
+## Compilare
 
-Serve solo `gcc` (Linux).
+Servono `gcc` e `make` (Linux). Dalla cartella principale del progetto:
 
-```sh
-cd src
-gcc -std=c11 -Wall -Wextra -pedantic *.c -o c2pu
-./c2pu
+| Comando | Cosa fa |
+|---|---|
+| `make` | compila il simulatore → `./c2pu` |
+| `make asm` | compila l'assemblatore → `./c2asm` |
+| `make test` | compila ed esegue i test → `./c2pu-test` |
+| `make clean` | cancella gli eseguibili |
+
+I test controllano la RAM, l'ALU e due programmi completi: ogni verifica stampa `OK` oppure `ERRORE`.
+
+---
+
+## Dal sorgente all'esecuzione
+
+```
+countdown.asm  →  ./c2asm  →  countdown.bin  →  ./c2pu  →  esecuzione
+   (testo)       assemblatore    (byte)         simulatore
 ```
 
-Per ora `./c2pu` esegue tutti i test: la RAM, l'ALU e due programmi completi. Dopo ogni programma mostra lo stato della CPU e il contenuto della memoria. Ogni test stampa `OK` oppure `ERRORE`.
+```sh
+./c2asm programmi/countdown.asm     # assembla: crea programmi/countdown.bin
+xxd programmi/countdown.bin         # guarda i byte del codice macchina
+./c2pu programmi/countdown.bin      # carica ed esegue
+```
 
-Il caricamento di un programma da file e l'esecuzione passo passo con i comandi da tastiera sono in arrivo.
+- **`c2asm`** traduce l'assembly in codice macchina e stampa il *listing*: per ogni istruzione l'indirizzo e i byte generati.
+- Il file **`.bin`** è un'immagine della memoria: il byte numero *i* del file va all'indirizzo *i*.
+- **`c2pu`** carica il `.bin` a partire da 00h, esegue fino all'istruzione `halt` e mostra lo stato finale della CPU e il contenuto della memoria.
+
+Un programma che non arriva mai a `halt` (un ciclo infinito) non si ferma da solo: si interrompe con **Ctrl+C**.
 
 ---
 
 ## Scrivere un programma
 
-Un programma è **codice macchina in esadecimale**: una sequenza di byte caricata in memoria a partire dall'indirizzo 00h. La CPU parte dall'indirizzo 00h e si ferma all'istruzione `halt`.
+Un programma è un file di testo `.asm` nella cartella `programmi/`. Le regole:
+
+- **una istruzione per riga**, scritta come nella Tab. 2 del libro;
+- **i numeri sono esadecimali e terminano con `h`**: `05h`, `40h`, `FFh`;
+- tutto ciò che segue **`;`** è un commento;
+- maiuscole e minuscole sono equivalenti; gli spazi attorno alla virgola non contano.
+
+Il programma parte dall'indirizzo 00h. Le istruzioni di salto vogliono l'**indirizzo** di destinazione: si calcola contando i byte (il listing di `c2asm` mostra l'indirizzo di ogni istruzione).
 
 ```
 ; countdown: conta da 5 a 0 e salva in 44h il numero di giri
-00: 16 05      ; mov A,5
-02: 17 00      ; mov B,0
-04: 52         ; inc B
-05: 61         ; dec A
-06: 92 04      ; jnz 04h
-08: 1A 44      ; mov [44h],B
-0A: FF         ; halt
+mov A,05h       ; 00
+mov B,00h       ; 02
+inc B           ; 04   <- inizio del ciclo
+dec A           ; 05
+jnz 04h         ; 06   se A non e' 0, torna a 04h
+mov [44h],B     ; 08
+halt            ; 0A
 ```
 
-Per ora i programmi si scrivono in `test.c`, come array di byte. Quando arriverà il caricamento da file, si scriveranno in file di testo nella cartella `programmi/` con il formato qui sopra: l'indirizzo, i byte, e dopo `;` un commento.
+Le variabili si inizializzano con le istruzioni: per mettere 03h nella cella 40h si scrive `mov A,03h` e poi `mov [40h],A` (non esiste un'istruzione che scrive un numero direttamente in memoria).
+
+Programmi di esempio in `programmi/`: `countdown.asm` (un ciclo con `dec` e `jnz`), `trasferimenti.asm` (mov tra registri e memoria, `jmp`), `aritmetica.asm` (le istruzioni dell'ALU, `cmp` e `jz`).
 
 ---
 
@@ -131,6 +166,5 @@ Il simulatore viene costruito in classe, lezione dopo lezione. Lo stato di avanz
 
 ## Crediti
 
-Progetto didattico di Sistemi e Reti, classe 3ª Informatica — prof Mancuso.
-
-
+Progetto didattico di Sistemi e Reti, classe 3ª Informatica — Istituto Agnelli, Torino.
+<!-- inserire docente e licenza -->
