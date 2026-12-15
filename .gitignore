@@ -54,4 +54,6 @@ dkms.conf
 # debug information files
 *.dwo
 
-src/c2pu
+c2pu
+c2asm
+programmi/*.bin
